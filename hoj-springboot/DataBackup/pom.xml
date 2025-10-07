@@ -203,40 +203,14 @@
         </dependency>
 
         <!-- OAuth2相关依赖 -->
-        <!-- Spring Security OAuth2 Client -->
+        <!-- OkHttp 用于HTTP请求 -->
         <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-oauth2-client</artifactId>
-            <version>5.7.5</version>
-        </dependency>
-        
-        <!-- Spring Security OAuth2 JOSE -->
-        <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-oauth2-jose</artifactId>
-            <version>5.7.5</version>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.10.0</version>
         </dependency>
 
-        <!-- Google OAuth2 API客户端 -->
-        <dependency>
-            <groupId>com.google.api-client</groupId>
-            <artifactId>google-api-client</artifactId>
-            <version>1.35.2</version>
-        </dependency>
-        
-        <!-- GitHub API -->
-        <dependency>
-            <groupId>org.kohsuke</groupId>
-            <artifactId>github-api</artifactId>
-            <version>1.315</version>
-        </dependency>
-
-        <!-- HTTP客户端用于OAuth2请求 -->
-        <dependency>
-            <groupId>org.apache.httpcomponents</groupId>
-            <artifactId>httpclient</artifactId>
-            <version>4.5.14</version>
-        </dependency>
+        <!-- JSON处理已有hutool和fastjson，无需额外添加 -->
 
     </dependencies>
 
