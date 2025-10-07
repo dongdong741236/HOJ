@@ -67,6 +67,26 @@
         >
         </el-alert>
       </el-popover>
+      
+      <!-- OAuth2 登录按钮 -->
+      <div class="oauth-login-section" v-if="oauthProviders.length > 0">
+        <el-divider>{{ $t('m.Or_Login_With') || '或使用以下方式登录' }}</el-divider>
+        <div class="oauth-buttons">
+          <el-button
+            v-for="provider in oauthProviders"
+            :key="provider.provider"
+            class="oauth-btn"
+            :style="{ backgroundColor: provider.buttonColor || '#409EFF', color: '#fff' }"
+            @click="handleOAuth(provider.provider)"
+            :loading="oauthLoading[provider.provider]"
+            size="small"
+          >
+            <i :class="provider.iconClass || 'el-icon-user'"></i>
+            {{ provider.providerName }}
+          </el-button>
+        </div>
+      </div>
+      
       <el-link
         v-if="websiteConfig.register"
         type="primary"
@@ -112,6 +132,8 @@ export default {
         "https://picsum.photos/325/100?random=10"
       ],
       loginSlideBlockVisible: false,
+      oauthProviders: [], // OAuth2提供商列表
+      oauthLoading: {}, // OAuth2加载状态
       rules: {
         username: [
           {
@@ -141,8 +163,48 @@ export default {
       },
     };
   },
+  mounted() {
+    // 获取可用的OAuth2提供商
+    this.getOAuthProviders();
+  },
   methods: {
     ...mapActions(['changeModalStatus']),
+    
+    // 获取OAuth2提供商列表
+    getOAuthProviders() {
+      api.getOAuthProviders().then(res => {
+        if (res.data.data) {
+          this.oauthProviders = res.data.data.filter(p => p.provider !== 'telegram'); // Telegram需要特殊处理
+          // 初始化加载状态
+          this.oauthProviders.forEach(provider => {
+            this.$set(this.oauthLoading, provider.provider, false);
+          });
+        }
+      }).catch(() => {
+        // 获取失败也不影响正常登录
+      });
+    },
+    
+    // 处理OAuth2登录
+    async handleOAuth(provider) {
+      this.$set(this.oauthLoading, provider, true);
+      try {
+        const res = await api.getOAuthAuthorizeUrl(provider);
+        if (res.data.data && res.data.data.authUrl) {
+          // 保存当前页面URL，登录后返回
+          localStorage.setItem('redirect_url', window.location.href);
+          // 跳转到OAuth2授权页面
+          window.location.href = res.data.data.authUrl;
+        } else {
+          this.$message.error('获取授权链接失败');
+        }
+      } catch (error) {
+        this.$message.error('OAuth2登录失败');
+      } finally {
+        this.$set(this.oauthLoading, provider, false);
+      }
+    },
+    
     switchMode(mode) {
       this.changeModalStatus({
         mode,
@@ -225,5 +287,38 @@ export default {
 
 /deep/ .el-form-item__content {
   margin-left: 0px !important;
+}
+
+/* OAuth2登录样式 */
+.oauth-login-section {
+  margin-top: 20px;
+}
+
+.oauth-buttons {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.oauth-buttons .oauth-btn {
+  flex: 1;
+  min-width: 30%;
+  margin: 0 0 10px 0;
+}
+
+.oauth-buttons .oauth-btn i {
+  margin-right: 5px;
+}
+
+/deep/ .el-divider--horizontal {
+  margin: 15px 0;
+}
+
+/deep/ .el-divider__text {
+  background: #fff;
+  padding: 0 10px;
+  font-size: 14px;
+  color: #909399;
 }
 </style>

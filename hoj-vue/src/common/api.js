@@ -227,6 +227,35 @@ const ojApi = {
       data
     })
   },
+  
+  // OAuth2相关API
+  getOAuthProviders() {
+    return ajax('/api/oauth2/providers', 'get');
+  },
+  
+  getOAuthAuthorizeUrl(provider) {
+    return ajax('/api/oauth2/authorize/' + provider, 'get');
+  },
+  
+  oauthCallback(provider, code, state) {
+    return ajax('/api/oauth2/callback/' + provider, 'get', {
+      params: { code, state }
+    });
+  },
+  
+  getOAuthBindings() {
+    return ajax('/api/oauth2/bindings', 'get');
+  },
+  
+  bindOAuth(provider, code) {
+    return ajax('/api/oauth2/bind/' + provider, 'post', {
+      params: { code }
+    });
+  },
+  
+  unbindOAuth(provider) {
+    return ajax('/api/oauth2/unbind/' + provider, 'delete');
+  },
   checkUsernameOrEmail(username, email) {
     return ajax('/api/check-username-or-email', 'post', {
       data: {

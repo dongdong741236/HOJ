@@ -44,6 +44,7 @@ import GroupMemberList from '@/views/oj/group/children/GroupMemberList.vue'
 import GroupSetting from '@/views/oj/group/children/GroupSetting.vue'
 import GroupRank from '@/views/oj/group/children/GroupRank.vue'
 import NotFound from "@/views/404.vue"
+import OAuth2Callback from "@/views/oj/OAuth2Callback.vue"
 
 const ojRoutes = [
   {
@@ -57,6 +58,12 @@ const ojRoutes = [
     name: 'Home',
     component: Home,
     meta: { title: 'Home' }
+  },
+  {
+    path: '/oauth2/callback/:provider',
+    name: 'OAuth2Callback',
+    component: OAuth2Callback,
+    meta: { title: 'OAuth2 Login' }
   },
   {
     path: '/problem',
